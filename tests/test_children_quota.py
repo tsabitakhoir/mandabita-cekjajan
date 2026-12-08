@@ -95,6 +95,8 @@ def test_catat_konsumsi_memperbarui_jatah(client, auth):
 
     riwayat = client.get(url, params={"date": "2026-11-23"}, headers=auth).json()["items"]
     assert [x["product_id"] for x in riwayat] == [biskuit["id"], teh["id"]]
+    assert [x["product_name"] for x in riwayat] == ["Biskuit Contoh", "Teh Manis Kemasan Contoh"]
+    assert all(x["nutri_level"] in "ABCD" for x in riwayat)
     assert client.get(url, params={"date": "2026-11-24"}, headers=auth).json() == {"items": []}
 
 

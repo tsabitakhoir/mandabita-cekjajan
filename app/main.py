@@ -110,6 +110,13 @@ def insert_product(db, data: dict, sumber: str, status: str):
     db.commit()
     return db.execute("SELECT * FROM products WHERE id = ?", (pid,)).fetchone()
 
+def consumption_out(db, row) -> dict:
+    """Catatan konsumsi + nama produk dan Nutri-Level (agar riwayat tetap lengkap setelah logout)."""
+    out = quota.consumption_dict(row)
+    prod = db.execute("SELECT * FROM products WHERE id = ?", (row["product_id"],)).fetchone()
+    out["product_name"] = prod["nama"] if prod is not None else None
+    out["nutri_level"] = scoring.nilai(nutrisi_of(prod))["nutri_level"] if prod is not None else None
+    return out
 
 def find_product_by_barcode(db, barcode: str):
     """Katalog CekJajan dulu, lalu Open Food Facts (hasilnya disimpan ke katalog)."""
@@ -310,7 +317,7 @@ def list_consumptions(
 ):
     get_child_for(db, childId, p.user)
     rows = quota.consumptions_on(db, childId, date or quota.today_wib())
-    return {"items": [quota.consumption_dict(r) for r in rows]}
+    return {"items": [consumption_out(db, r) for r in rows]}
 
 
 @api.post("/children/{childId}/consumptions", status_code=201, tags=["Anak"], summary="Catat konsumsi")
@@ -332,7 +339,7 @@ def create_consumption(
     db.commit()
     row = db.execute("SELECT * FROM consumptions WHERE id = ?", (cid,)).fetchone()
     return {
-        "konsumsi": quota.consumption_dict(row),
+        "konsumsi": consumption_out(db, row),
         "jatah_terbaru": quota.build_quota(db, child, quota.wib_date_of(waktu)),
     }
 

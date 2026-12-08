@@ -11,8 +11,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY openapi.yaml ./openapi.yaml
 
-RUN useradd --system --no-create-home appuser && mkdir -p /data && chown appuser /data
-USER appuser
+RUN (useradd --system --no-create-home --uid 999 appuser || true) && mkdir -p /data && chown 999:999 /data
+USER 999:999
 
 EXPOSE 8000
 

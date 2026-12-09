@@ -1117,6 +1117,8 @@ components:
         id: {type: string}
         child_id: {type: string}
         product_id: {type: string}
+        product_name: {type: string, nullable: true, description: Nama produk saat ini di katalog.}
+        nutri_level: {type: string, enum: [A, B, C, D], nullable: true, description: Nutri-Level keseluruhan produk.}
         jumlah_sajian: {type: number}
         waktu_konsumsi: {type: string, format: date-time}
         ggl:
